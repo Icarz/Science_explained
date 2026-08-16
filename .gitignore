@@ -1,10 +1,7 @@
 node_modules/
 frames/
-audio/
+public/audio/
 out/
 __pycache__/
 *.pyc
 .env
-*.wav
-*.mp3
-*.mp4
