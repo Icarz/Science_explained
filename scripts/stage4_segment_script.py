@@ -5,6 +5,10 @@ Enforces the 30-60s Shorts duration target by refusing to proceed
 (rather than silently compressing narration speed) if out of range.
 """
 import argparse
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts.common import io_utils
 

@@ -5,6 +5,9 @@ scene cuts, per remotion_translate_remake_spec.md Stage 1.
 """
 import argparse
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts.common import ffmpeg_utils, io_utils
 

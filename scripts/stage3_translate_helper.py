@@ -7,7 +7,10 @@ the resulting transcript_en.json against the per-segment word-count
 timing budget.
 """
 import argparse
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts.common import io_utils, timing_utils
 
