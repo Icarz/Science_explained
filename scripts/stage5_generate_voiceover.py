@@ -13,6 +13,9 @@ key is available; the timing/concat math is identical either way.
 """
 import argparse
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts.common import ffmpeg_utils, io_utils, timing_utils
 
