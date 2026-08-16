@@ -1,0 +1,9 @@
+[
+  {
+    "block_id": "block_00",
+    "frame_ref": "frame_001",
+    "subject": "placeholder",
+    "composition_notes": "seed fixture, replace with real Stage 6 mapping",
+    "elements": ["background", "wireframe-shape", "caption"]
+  }
+]
