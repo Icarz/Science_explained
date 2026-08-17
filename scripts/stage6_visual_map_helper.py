@@ -22,6 +22,13 @@ def validate_visual_map(visual_map_path: str, script_blocks_path: str) -> dict:
     entries_by_id = {e.get("block_id"): e for e in visual_map}
     errors = []
 
+    # entries_by_id silently collapses duplicates, so check the raw list first:
+    # a copy-pasted entry is a real authoring mistake the validator must catch.
+    block_ids_seen = [e.get("block_id") for e in visual_map]
+    duplicates = {bid for bid in block_ids_seen if block_ids_seen.count(bid) > 1}
+    if duplicates:
+        errors.append(f"Duplicate block_id entries in visual_map.json: {sorted(duplicates, key=str)}")
+
     missing = block_ids - entries_by_id.keys()
     extra = entries_by_id.keys() - block_ids
     if missing:

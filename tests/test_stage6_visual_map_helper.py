@@ -36,6 +36,20 @@ def test_validate_visual_map_flags_missing_and_extra_blocks(tmp_path):
     assert any("block_99" in e for e in report["errors"])
 
 
+def test_validate_visual_map_flags_duplicate_block_ids(tmp_path):
+    blocks_path = _write_blocks(tmp_path, ["block_00"])
+    visual_map_path = tmp_path / "visual_map.json"
+    io_utils.write_json(visual_map_path, [
+        {"block_id": "block_00", "frame_ref": "frame_001", "subject": "turbine", "composition_notes": "n", "elements": []},
+        {"block_id": "block_00", "frame_ref": "frame_002", "subject": "copy-paste", "composition_notes": "n", "elements": []},
+    ])
+
+    report = stage6_visual_map_helper.validate_visual_map(str(visual_map_path), str(blocks_path))
+
+    assert report["ok"] is False
+    assert any("Duplicate" in e and "block_00" in e for e in report["errors"])
+
+
 def test_validate_visual_map_flags_missing_keys(tmp_path):
     blocks_path = _write_blocks(tmp_path, ["block_00"])
     visual_map_path = tmp_path / "visual_map.json"

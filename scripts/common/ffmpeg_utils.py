@@ -17,6 +17,11 @@ def run_ffmpeg(args: list[str]) -> subprocess.CompletedProcess:
 
 def extract_frames(input_path: str, output_dir: str, fps: int = 1) -> list[str]:
     os.makedirs(output_dir, exist_ok=True)
+    # ffmpeg only overwrites frames up to the new video's length; higher-numbered
+    # frames left over from a longer previous run would otherwise survive on disk
+    # and be picked up by the glob below.
+    for stale in glob.glob(os.path.join(output_dir, "frame_*.png")):
+        os.remove(stale)
     pattern = os.path.join(output_dir, "frame_%03d.png")
     run_ffmpeg(["ffmpeg", "-y", "-i", input_path, "-vf", f"fps={fps}", pattern])
     return sorted(glob.glob(os.path.join(output_dir, "frame_*.png")))

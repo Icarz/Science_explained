@@ -24,9 +24,19 @@ def segment_script(
     cuts = io_utils.read_json(scene_cuts_path)
 
     if len(transcript) != len(cuts):
+        transcript_summary = "\n".join(
+            f"  transcript[{i}]: {seg['start_s']:.1f}s-{seg['end_s']:.1f}s \"{seg['text'][:40]}\""
+            for i, seg in enumerate(transcript)
+        )
+        cuts_summary = "\n".join(
+            f"  cut[{i}]: {c['timestamp_s']:.1f}s (frame {c['frame_number']})"
+            for i, c in enumerate(cuts)
+        )
         raise ValueError(
-            f"Segment count mismatch: {len(transcript)} transcript segments vs {len(cuts)} scene cuts. "
-            "Segments must map 1:1 -- re-run Stage 1/Stage 2/Stage 3 until they align."
+            f"Segment count mismatch: {len(transcript)} transcript segments vs {len(cuts)} scene cuts.\n"
+            f"Segments must map 1:1 -- reconcile by hand-editing transcript_en.json and/or "
+            f"frames/scene_cuts.json until they align.\n\nTranscript segments:\n{transcript_summary}\n\n"
+            f"Scene cuts:\n{cuts_summary}"
         )
 
     blocks = []

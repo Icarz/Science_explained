@@ -21,8 +21,16 @@ def check_translation_budget(
     segments = io_utils.read_json(transcript_en_path)
     results = []
     all_ok = True
+    required_keys = {"start_s", "text", "target_duration_s"}
 
-    for segment in segments:
+    for i, segment in enumerate(segments):
+        missing = required_keys - segment.keys()
+        if missing:
+            # transcript_en.json is hand/LLM-authored, so a missing key is an
+            # expected failure mode -- report it, don't surface a raw KeyError.
+            raise ValueError(
+                f"transcript_en.json segment {i} is missing required keys: {sorted(missing)}"
+            )
         report = timing_utils.validate_segment_budget(
             segment["text"], segment["target_duration_s"], words_per_second, tolerance
         )
