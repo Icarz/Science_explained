@@ -46,11 +46,18 @@ here automates.
 
 7. **Remotion build / preview**
    `npm run preview` — opens Remotion Studio for iterating on `src/`.
+   Note: `npm run preview`/`npm run render` need `public/audio/full_narration.wav`
+   to exist first — run Stage 5 (even in `--placeholder` mode) before previewing
+   on a fresh clone, since `public/audio/` is gitignored and ships no fixture.
 
 8. **Rights gate**
    `python scripts/stage8_rights_gate.py --status`
    `python scripts/stage8_rights_gate.py --clear "<reason for the decision>"`
    `npm run render` refuses to run until this is cleared.
+   Note: the gate only guards `npm run render`. `npm run render --ignore-scripts`
+   skips the `prerender` hook entirely, and Remotion Studio's own Render button
+   (via `npm run preview`) never goes through it either — treat Studio-rendered
+   output as unreviewed for the rights gate's purposes.
 
 9. **Render**
    `npm run render` → `out/final.mp4`. Manual QA checklist in the spec:
