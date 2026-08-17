@@ -1,4 +1,3 @@
-import json
 import os
 import shutil
 import subprocess
@@ -79,8 +78,40 @@ def _make_test_video(path, duration_s=40, group_len_s=3):
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
+@pytest.fixture
+def restore_pipeline_artifacts():
+    """Undo everything this test writes into the real project root.
+
+    The test runs the real pipeline in-place (Stage 8 clears the actual
+    rights_gate.json, Stages 4/5/6 overwrite the tracked seed JSON files),
+    so without this the repo is left dirty -- and, worse, the rights gate
+    is left permanently cleared, silently disarming the pipeline's one
+    hard safety control. Runs on teardown even if an assertion fails.
+    """
+    yield
+    # rights_gate.json is untracked: the gate must be closed again.
+    try:
+        os.remove(PROJECT_ROOT / "rights_gate.json")
+    except FileNotFoundError:
+        pass
+
+    # These are tracked seed fixtures: restore their committed contents.
+    subprocess.run(
+        ["git", "checkout", "--", "script_blocks.json", "visual_map.json", "timing.json"],
+        cwd=PROJECT_ROOT, capture_output=True, text=True,
+    )
+
+    # transcript_en.json is NOT tracked, so `git checkout` can't restore it.
+    try:
+        os.remove(PROJECT_ROOT / "transcript_en.json")
+    except FileNotFoundError:
+        pass
+
+
 @pytest.mark.slow
-def test_full_pipeline_synthetic_run_produces_final_render(tmp_path, monkeypatch):
+def test_full_pipeline_synthetic_run_produces_final_render(
+    tmp_path, monkeypatch, restore_pipeline_artifacts
+):
     monkeypatch.chdir(PROJECT_ROOT)
 
     video = tmp_path / "source_test.mp4"
@@ -103,8 +134,6 @@ def test_full_pipeline_synthetic_run_produces_final_render(tmp_path, monkeypatch
             "target_duration_s": PLACEHOLDER_TARGET_DURATION_S,
         }
         for i in range(len(scene_cuts))
-    ] or [
-        {"start_s": 0.0, "end_s": 40.0, "text": PLACEHOLDER_TEXT, "target_duration_s": 40.0}
     ]
     io_utils.write_json("transcript_en.json", transcript_en)
 
